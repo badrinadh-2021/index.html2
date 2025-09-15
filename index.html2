@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Login + Resume Generator</title>
+  <style>
+    /* ===== General Styles ===== */
+    body {
+      margin: 0;
+      font-family: "Poppins", sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(120deg, #ff758c, #ff7eb3, #6a82fb, #fc5c7d);
+      background-size: 400% 400%;
+      animation: gradientBG 10s ease infinite;
+    }
+
+    @keyframes gradientBG {
+      0% {background-position: 0% 50%;}
+      50% {background-position: 100% 50%;}
+      100% {background-position: 0% 50%;}
+    }
+
+    .login-card {
+      background: rgba(255, 255, 255, 0.95);
+      padding: 40px;
+      border-radius: 20px;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.25);
+      width: 360px;
+      text-align: center;
+      animation: fadeIn 1s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from {opacity: 0; transform: translateY(20px);}
+      to {opacity: 1; transform: translateY(0);}
+    }
+
+    h2 {
+      margin-bottom: 20px;
+      font-size: 28px;
+      color: #333;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 14px;
+      margin: 12px 0;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      background: #f1f1f1;
+      transition: all 0.3s;
+    }
+
+    input:focus, textarea:focus {
+      background: #fff;
+      border: 2px solid #6a82fb;
+      outline: none;
+    }
+
+    button {
+      width: 100%;
+      background: linear-gradient(135deg, #6a82fb, #fc5c7d);
+      color: white;
+      padding: 14px;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      margin-top: 10px;
+    }
+
+    button:hover {
+      transform: scale(1.05);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+    }
+
+    .error {
+      color: #e74c3c;
+      font-size: 14px;
+      margin-top: 10px;
+    }
+
+    .resume-container {
+      display: none;
+      width: 100%;
+      max-width: 900px;
+      margin: 40px auto;
+      padding: 20px;
+    }
+
+    form {
+      background: #fff;
+      padding: 25px;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+
+    form h3 {
+      margin-top: 15px;
+      font-size: 16px;
+      color: #2c3e50;
+      border-left: 4px solid #3498db;
+      padding-left: 8px;
+    }
+
+    #resumeOutput {
+      background: #fff;
+      padding: 30px;
+      margin-top: 30px;
+      border-radius: 10px;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.2);
+    }
+
+    #resumeOutput h2 {
+      text-align: center;
+      font-size: 24px;
+      color: #1a1a1a;
+      margin-bottom: 5px;
+    }
+  </style>
+</head>
+<body>
+  <!-- ===== Login Screen ===== -->
+  <div class="login-card" id="loginScreen">
+    <h2>Login 🔑</h2>
+    <form id="loginForm">
+      <input type="text" id="username" placeholder="Enter Username" required>
+      <input type="password" id="password" placeholder="Enter Password" required>
+      <button type="submit">Login</button>
+      <p class="error" id="errorMsg"></p>
+    </form>
+  </div>
+
+  <!-- ===== Resume Generator ===== -->
+  <div class="resume-container" id="resumeApp">
+    <h1 style="text-align:center; color:#2c3e50;">Digital Resume Generator</h1>
+    <form id="resumeForm">
+      <input type="text" id="name" placeholder="Full Name" required><br>
+      <input type="email" id="email" placeholder="Email" required><br>
+      <input type="text" id="phone" placeholder="Phone Number"><br>
+      <input type="text" id="dob" placeholder="Date of Birth"><br>
+      <input type="number" id="age" placeholder="Age"><br>
+      <input type="text" id="place" placeholder="Place"><br>
+      <input type="text" id="marital" placeholder="Marital Status"><br>
+      <textarea id="languages" placeholder="Languages Known (comma separated)"></textarea><br>
+      <textarea id="certifications" placeholder="Certifications"></textarea><br>
+
+      <textarea id="summary" placeholder="About Me"></textarea><br>
+      
+      <h3>Education</h3>
+      <textarea id="education" placeholder="Degree, College, Year"></textarea><br>
+      
+      <h3>Experience</h3>
+      <textarea id="experience" placeholder="Job Title, Company, Years"></textarea><br>
+      
+      <h3>Projects</h3>
+      <textarea id="projects" placeholder="Project Name - Description"></textarea><br>
+      
+      <h3>Skills</h3>
+      <textarea id="skills" placeholder="Skills (comma separated)"></textarea><br>
+      
+      <button type="submit">Generate Resume</button>
+    </form>
+
+    <div id="resumeOutput"></div>
+    <button id="downloadBtn" style="display:none;">⬇ Download Resume</button>
+  </div>
+
+  <script>
+    // ===== Login Logic =====
+    document.getElementById("loginForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      let username = document.getElementById("username").value;
+      let password = document.getElementById("password").value;
+
+      if (username === "admin" && password === "1234") {
+        document.getElementById("loginScreen").style.display = "none";
+        document.body.style.background = "#f4f6f9";
+        document.getElementById("resumeApp").style.display = "block";
+      } else {
+        document.getElementById("errorMsg").textContent = "❌ Invalid username or password!";
+      }
+    });
+
+    // ===== Resume Generator Logic =====
+    document.getElementById("resumeForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+
+      let name = document.getElementById("name").value;
+      let email = document.getElementById("email").value;
+      let phone = document.getElementById("phone").value;
+      let dob = document.getElementById("dob").value;
+      let age = document.getElementById("age").value;
+      let place = document.getElementById("place").value;
+      let marital = document.getElementById("marital").value;
+      let languages = document.getElementById("languages").value.split(",");
+      let certifications = document.getElementById("certifications").value;
+      let summary = document.getElementById("summary").value;
+      let education = document.getElementById("education").value;
+      let experience = document.getElementById("experience").value;
+      let projects = document.getElementById("projects").value;
+      let skills = document.getElementById("skills").value.split(",");
+
+      let resumeHTML = `
+        <h2>${name}</h2>
+        <p><b>Email:</b> ${email}</p>
+        <p><b>Phone:</b> ${phone}</p>
+        <p><b>Date of Birth:</b> ${dob}</p>
+        <p><b>Age:</b> ${age}</p>
+        <p><b>Place:</b> ${place}</p>
+        <p><b>Marital Status:</b> ${marital}</p>
+
+        <h3>Languages Known</h3>
+        <ul>${languages.map(lang => `<li>${lang.trim()}</li>`).join("")}</ul>
+
+        <h3>Certifications</h3>
+        <p>${certifications}</p>
+
+        <h3>About Me</h3>
+        <p>${summary}</p>
+
+        <h3>Education</h3>
+        <p>${education}</p>
+
+        <h3>Experience</h3>
+        <p>${experience}</p>
+
+        <h3>Projects</h3>
+        <p>${projects}</p>
+
+        <h3>Skills</h3>
+        <ul>${skills.map(skill => `<li>${skill.trim()}</li>`).join("")}</ul>
+      `;
+
+      document.getElementById("resumeOutput").innerHTML = resumeHTML;
+      document.getElementById("downloadBtn").style.display = "block"; // show download button
+    });
+
+    // ===== Download Function =====
+    document.getElementById("downloadBtn").addEventListener("click", function() {
+      let content = document.getElementById("resumeOutput").innerHTML;
+      let blob = new Blob(['<html><body>' + content + '</body></html>'], { type: "application/msword" });
+      let link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "My_Resume.doc";
+      link.click();
+    });
+  </script>
+</body>
+</html>
